@@ -1,0 +1,12 @@
+*.ko
+*.o
+*.mod
+*.mod.c
+*.cmd
+*.log
+Module.symvers
+modules.order
+.tmp_versions/
+install-state/
+webcam-backup-*/
+webcam-repair-*.log

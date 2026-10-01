@@ -1,0 +1,6 @@
+--- a/hi556.c
++++ b/hi556.c
+@@ -1009 +1009,2 @@
+-	msleep_interruptible(25);
++	/* HP Spectre test: allow the camera bridge to finish powering up. */
++	msleep(300);
