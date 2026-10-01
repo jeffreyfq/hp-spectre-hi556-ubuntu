@@ -2,7 +2,7 @@
 
 A tested workaround for the integrated webcam on an **HP Spectre x360 16-f1xxx**, using Intel IPU6 and a Hynix hi556 sensor. The kernel recognized the camera, but capture timed out until the sensor startup delay was increased.
 
-**Verified:** direct capture, capture through the virtual webcam, and a clear live picture in a camera application. Permanent installation and startup after reboot have not yet been verified.
+**Verified:** direct capture, capture through the virtual webcam, and a clear live picture in a camera application. Permanent installation and capture after reboot were also verified. Cheese needed the separate launcher workaround below after reboot.
 
 ## Tested system
 
@@ -113,6 +113,24 @@ sudo bash undo-install.sh
 On October 1, 2026, the direct GStreamer pipeline reached EOS after approximately 1.6 seconds, the virtual webcam test reached EOS after approximately 1 second, and the user confirmed a clear live picture. HAL warnings about NVM, controls, media format, and AIQD cache remained, but did not prevent these captures.
 
 No compiled binaries, local machine logs, camera images, or credentials are included in this repository.
+
+## Cheese after reboot
+
+After reboot the patched sensor and virtual webcam still worked, but Cheese selected a PipeWire camera source and reported `can't negotiate buffers on port` / `VIDIOC_REQBUFS Invalid argument`. On the tested KDE Wayland desktop, Cheese also produced Clutter and pixman rendering errors.
+
+Launching Cheese with a private GStreamer plugin directory that omits `libgstpipewire.so`, plus `GDK_BACKEND=x11`, restored a clear live picture. This limits the workaround to Cheese and does not change PipeWire's system configuration or other applications. The launcher finds the Intel virtual camera by its label so changing video device numbers do not matter.
+
+To install the user-specific app-menu and terminal launcher, run **without sudo**:
+
+```sh
+bash install-cheese-launcher.sh
+hash -r
+cheese
+```
+
+Close any existing Cheese process before reopening. The installer creates `~/.local/bin/cheese` and a user desktop entry with D-Bus activation disabled so the wrapper is actually used. Existing launcher files are backed up with a `.before-webcam-fix` suffix. The script uses `pkg-config` to locate the installed GStreamer plugins.
+
+To undo, run `bash undo-cheese-launcher.sh` without sudo.
 
 ## License
 
