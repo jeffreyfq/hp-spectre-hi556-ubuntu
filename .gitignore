@@ -10,3 +10,5 @@ modules.order
 install-state/
 webcam-backup-*/
 webcam-repair-*.log
+*.so
+pipewire/build/

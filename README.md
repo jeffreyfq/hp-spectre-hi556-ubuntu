@@ -118,7 +118,7 @@ No compiled binaries, local machine logs, camera images, or credentials are incl
 
 After reboot the patched sensor and virtual webcam still worked, but Cheese selected a PipeWire camera source and reported `can't negotiate buffers on port` / `VIDIOC_REQBUFS Invalid argument`. On the tested KDE Wayland desktop, Cheese also produced Clutter and pixman rendering errors.
 
-Launching Cheese with a private GStreamer plugin directory that omits `libgstpipewire.so`, plus `GDK_BACKEND=x11`, restored a clear live picture. This limits the workaround to Cheese and does not change PipeWire's system configuration or other applications. The launcher finds the Intel virtual camera by its label so changing video device numbers do not matter.
+The PipeWire plugin backport below repairs buffer negotiation. The Cheese launcher now retains only `GDK_BACKEND=x11` for the separate rendering issue, and finds the virtual camera by label. PipeWire remains available to Cheese.
 
 To install the user-specific app-menu and terminal launcher, run **without sudo**:
 
@@ -128,10 +128,35 @@ hash -r
 cheese
 ```
 
-Close any existing Cheese process before reopening. The installer creates `~/.local/bin/cheese` and a user desktop entry with D-Bus activation disabled so the wrapper is actually used. Existing launcher files are backed up with a `.before-webcam-fix` suffix. The script uses `pkg-config` to locate the installed GStreamer plugins.
+Close any existing Cheese process before reopening. Existing launcher files are backed up with a `.before-webcam-fix` suffix. To undo, run `bash undo-cheese-launcher.sh` without sudo.
 
-To undo, run `bash undo-cheese-launcher.sh` without sudo.
+## PipeWire 1.2.4 camera-plugin backport
+
+PipeWire 1.2.4 imports shared buffers using V4L2 USERPTR, which v4l2loopback 0.13.2 rejects. The official PipeWire fixes add an MMAP/copy fallback, probe the driver's buffer limit, and use a separate first-frame flag. This repository adapts these three upstream commits to the 1.2.4 source:
+
+- [Probe buffer limits, 877c262](https://github.com/PipeWire/pipewire/commit/877c262e7877defff9462d4ece1c44d87bbc3caf)
+- [First-frame flag, b9df297](https://github.com/PipeWire/pipewire/commit/b9df297e2a2704934bd7d9e04f754eb6ea161576)
+- [MMAP fallback, b2dd733](https://github.com/PipeWire/pipewire/commit/b2dd733520667f90896cc0eb10f3614d4f7f961a)
+
+Only the `libspa-v4l2.so` camera plugin is compiled. PipeWire's daemon and audio plugins remain the packaged versions. Build requirements: `build-essential`, `curl`, `patch`, `pkg-config`, `libudev-dev`, `libsystemd-dev`. The build verifies the downloaded source archive's SHA-256 before applying the backport.
+
+```sh
+bash pipewire/build.sh
+bash pipewire/install.sh
+```
+
+Run the installer **without sudo**. It supports PipeWire **1.2.4 only**, installs under `~/.local/lib/hp-webcam-spa-1.2.4`, and creates user systemd overrides for **both PipeWire and WirePlumber**. Both processes load the camera plugin. Other SPA plugins resolve to the packaged system directory. Restarting these services briefly interrupts audio. The override persists across login and reboot.
+
+On the tested machine, a `pipewiresrc` pipeline captured **30 frames at 1280×720, NV12, 30 fps** and reached EOS successfully. The user also confirmed a clear live picture in Cheese using its PipeWire source. No camera images were saved. PipeWire, PipeWire Pulse, and WirePlumber remained active with the speaker and microphone available.
+
+To undo the plugin override, or before upgrading PipeWire:
+
+```sh
+bash pipewire/undo.sh
+```
+
+This restores the packaged plugin and restarts the user services. Recheck native support when moving to a newer PipeWire release rather than carrying this 1.2.4 plugin forward.
 
 ## License
 
-The Intel driver preserves its original copyright and GPL-2.0 SPDX identifier. The accompanying scripts and build instructions are supplied under GPL-2.0-only; see `LICENSE`.
+The Intel driver preserves its original copyright and GPL-2.0 SPDX identifier. The accompanying scripts and build instructions are supplied under GPL-2.0-only; see `LICENSE`. The PipeWire source changes retain its MIT license; see `pipewire/COPYING`.
