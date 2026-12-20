@@ -14,7 +14,7 @@ lib="$root/usr/lib/hp-hi556-camera"
 doc="$root/usr/share/doc/hp-hi556-camera"
 mkdir -p "$lib" "$doc" "$root/DEBIAN" "$root/usr/bin"
 cp Makefile hi556.c "$work/"
-make -s -C "$work"
+make -s -C "$work" KCFLAGS="-fdebug-prefix-map=$work=."
 strip --strip-debug -o "$lib/hi556.ko" "$work/hi556.ko"
 [[ $(modinfo -F srcversion "$lib/hi556.ko") == 2313631B391A80AE6F270C5 ]]
 [[ $(modinfo -F vermagic "$lib/hi556.ko") == "$kernel "* ]]
