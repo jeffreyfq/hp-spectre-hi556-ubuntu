@@ -2,7 +2,7 @@
 
 A workaround for an HP Spectre x360 16-f1xxx that could stream once and then freeze on the next camera open. The Intel IPU6EP relay now uses the kernel 7 capture layout and CSI-2 port 3. The HI556 sensor waits 300 ms after reset. Firefox and Kamoso can use the resulting **Intel MIPI Camera** at `/dev/video0`.
 
-**Experimental.** Tested on one upgraded laptop. The live workaround passed repeated capture. The packaged installation and a reboot with DKMS still need confirmation. Save work before testing a kernel module.
+**Verified after reboot on one upgraded laptop.** The source installer persisted the DKMS driver and relay. All six post-reboot camera opens passed with stock PipeWire and direct V4L2. The Debian package remains experimental pending a full installation test. Save work before testing a kernel module.
 
 | Version | Where to start |
 | --- | --- |

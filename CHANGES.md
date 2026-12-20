@@ -49,7 +49,9 @@ The existing `/etc/modprobe.d/v4l2-relayd.conf` contains `options v4l2loopback e
 
 - Kubuntu 26.04.1, Linux `7.0.0-48-generic`, BIOS F.16. Temporary V4L2 trial passed. Firefox and Kamoso showed live video with the initial setup.
 - Disabled both legacy overrides and restarted the user media services. Verified PipeWire 1.6.2 and WirePlumber 0.5.13 loaded `/usr/lib/x86_64-linux-gnu/spa-0.2/v4l2/libspa-v4l2.so`. Stock PipeWire then delivered 90 distinct frames on each of three opens and the sensor suspended. The old backport is unnecessary for this test.
-- Isolated DKMS build matched the working temporary module. Full package installation, reboot and other laptops remain unverified.
+- After installing from the checkout and rebooting into `7.0.0-48-generic`, the loaded HI556 source ID matched the patched module in `updates/dkms/hi556.ko.zst`. The Intel relay started automatically with the persistent port 3 override and recorded zero restarts.
+- As an ordinary desktop user, opened `/dev/video0` three times directly and three more times through stock PipeWire. Each open returned 90 distinct frames out of 90. The sensor suspended after each set. The relay still logged missing NVM and `hi556-uf_VIDEO.aiqd` files.
+- The reboot test covered the source installer. Installation through the Debian package, automatic rebuilds on a later kernel and other laptops remain unverified.
 
 ## Checksums and provenance
 
