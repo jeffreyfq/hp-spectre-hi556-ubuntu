@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd /usr/lib/hp-hi556-camera
+case ${1:-help} in
+    check) exec python3 -I preflight.py ;;
+    fetch) exec python3 -I relay.py --fetch ;;
+    test)
+        python3 -I preflight.py
+        python3 -I relay.py --test
+        exec python3 -I check-webcam.py --delay ;;
+    verify) exec python3 -I check-webcam.py --verify ;;
+    pipewire) exec python3 -I check-webcam.py --pipewire ;;
+    install) exec bash install.sh ;;
+    undo)
+        if [[ -d /usr/src/hp-hi556-7.0.14.1 ]]; then
+            exec bash install.sh --undo
+        fi
+        if [[ -f /run/systemd/system/v4l2-relayd@default.service.d/85-hp-hi556-test.conf ]]; then
+            python3 -I check-webcam.py --restore
+        fi
+        exec python3 -I relay.py --undo ;;
+    *) echo "Read /usr/share/doc/hp-hi556-camera/README.md first."
+       echo "Use hp-hi556-setup check | fetch | pipewire"
+       echo "Use sudo hp-hi556-setup test | install | verify | undo"
+       [[ ${1:-help} == help ]] ;;
+esac

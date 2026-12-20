@@ -1,6 +1,12 @@
 --- a/hi556.c
 +++ b/hi556.c
-@@ -1009 +1009,2 @@
--	msleep_interruptible(25);
-+	/* HP Spectre test: allow the camera bridge to finish powering up. */
+@@ -1312,7 +1312,8 @@
+ 		gpiod_set_value_cansleep(hi556->reset_gpio, 0);
+ 	}
+ 
+-	usleep_range(5000, 5500);
++	/* HP Spectre 16-f1xxx (891D): allow camera bridge startup after reset. */
 +	msleep(300);
+ 	return 0;
+ }
+ 

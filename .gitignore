@@ -11,4 +11,7 @@ install-state/
 webcam-backup-*/
 webcam-repair-*.log
 *.so
-pipewire/build/
+__pycache__/
+*.deb
+.cache/
+dist/

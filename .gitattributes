@@ -1,0 +1,2 @@
+# Unified diff context lines carry a literal space before code or blank lines.
+*.patch -whitespace
